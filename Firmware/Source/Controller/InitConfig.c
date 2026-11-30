@@ -38,9 +38,9 @@ void INITCFG_ConfigIO()
 	GPIO_InitPushPullOutput(GPIO_IND_CTRL);
 	GPIO_InitPushPullOutput(GPIO_CURRENT_RANGE);
 	GPIO_InitPushPullOutput(GPIO_CURRENT_RANGE_SWITCH_PCB11);
+	GPIO_InitPushPullOutput(GPIO_OUT_LOCK);
 
 	// Выходы OpenDrain
-	GPIO_InitOpenDrainOutput(GPIO_OUT_LOCK, NoPull);
 	GPIO_InitOpenDrainOutput(GPIO_OFFSET_CTRL, NoPull);
 
 	// Входы
@@ -52,7 +52,7 @@ void INITCFG_ConfigIO()
 	GPIO_SetState(GPIO_LED, false);
 	GPIO_SetState(GPIO_IND_CTRL, false);
 	GPIO_SetState(GPIO_CURRENT_RANGE, false);
-	GPIO_SetState(GPIO_OUT_LOCK, false);
+	GPIO_SetState(GPIO_OUT_LOCK, true);
 	GPIO_SetState(GPIO_OFFSET_CTRL, true);
 	GPIO_SetState(GPIO_CURRENT_RANGE_SWITCH_PCB11, false);
 

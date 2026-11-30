@@ -55,7 +55,7 @@
 // 15
 #define REG_CONFIG_READY_STATE_TIMEOUT	16	// Таймаут нахождения блока в состоянии DS_ConfigReady
 #define REG_TRAPEZE_CURRENT_RATE		17	// dI/dt фронтов трапецеидального импульса тока (А/мкс)
-// 18
+#define REG_OPAMP_LOCK_DELAY			18	// Задержка между выставлением ЦАП в 0 и отпиранием блокирующего транзистора
 #define REG_PULSE_SHAPE					19	// Форма импульса (0 - полусинус, 1 - мод. полусинус, 2 - трапеция)
 //
 #define REG_DAC_I_RANGE0_P2				20	// Диапазон 0 - Коэффициент тонкой подстройки Р2

@@ -29,7 +29,7 @@ const TableItemConstraint Constraint[DATA_TABLE_WP_START] = {
 		{0, 0, 0},																				// 15
 		{CONF_STATE_TIMEOUT_MIN, CONF_STATE_TIMEOUT_MAX, CONF_STATE_TIMEOUT_DEF},				// 16
 		{TRAPEZE_CUR_RATE_MIN, TRAPEZE_CUR_RATE_MAX, TRAPEZE_CUR_RATE_DEF},						// 17
-		{0, 0, 0},																				// 18
+		{0, OPAMP_LOCK_DELAY_MAX, 0},															// 18
 		{PSH_Sine, PSH_Trapeze, PSH_Sine},														// 19
 		{COEF_P2_MIN, COEF_P2_MAX, COEF_P2_DEF},												// 20
 		{COEF_P1_MIN, COEF_P1_MAX, COEF_P1_DEF},												// 21

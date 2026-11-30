@@ -422,7 +422,7 @@ void CONTROL_StopProcess()
 {
 	TIM_Stop(TIM15);
 	LL_WriteDAC(0);
-	DELAY_US(TIMER15_uS);
+	DELAY_US((Int16U)DataTable[REG_OPAMP_LOCK_DELAY]);
 	LL_CurrentBoardLock(true);
 	LL_OutputAmplifierOffset(true);
 	INITCFG_ADC1SoftTrig(true);

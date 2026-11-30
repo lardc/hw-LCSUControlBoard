@@ -93,8 +93,8 @@
 #define CONF_STATE_TIMEOUT_MAX		10000		// мс
 #define CONF_STATE_TIMEOUT_DEF		5000		// мс
 //
-#define TRAPEZE_CUR_RATE_MIN		1			// А/мкс
-#define TRAPEZE_CUR_RATE_MAX		10			// A/мкс
+#define TRAPEZE_CUR_RATE_MIN		0.1f		// А/мкс
+#define TRAPEZE_CUR_RATE_MAX		100 		// A/мкс
 #define TRAPEZE_CUR_RATE_DEF		3			// A/мкс
 //
 #define TRAPEZE_DURATION_MIN		1			// мс
@@ -118,6 +118,8 @@
 //
 #define CURRENT_THRESHOLD_MAX_LOW	400		// A
 #define CURRENT_THRESHOLD_DEF_LOW	350		// A
+//
+#define OPAMP_LOCK_DELAY_MAX		(2 * TIMER15_uS)
 
 // Types
 typedef struct __TableItemConstraint
