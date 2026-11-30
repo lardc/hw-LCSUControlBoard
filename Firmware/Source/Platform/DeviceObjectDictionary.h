@@ -89,11 +89,13 @@
 #define REG_ADC_I_RANGE1_B				43	// Диапазон 1 и 2 - Смещение тонкой подстройки B
 //
 #define REG_REGULATOR_RANGE0_Kp			44	// Диапазон 0 - Пропорциональный коэффициент регулятора
-#define REG_REGULATOR_RANGE0_Ki			45	// Диапазон 0 - Интегральный коэффициент регулятора
+#define REG_REGULATOR_RANGE0_Ki			45	// Диапазон 0 - Ki * Ts (Ts в секундах)
 #define REG_REGULATOR_RANGE1_Kp			46	// Диапазон 1 - Пропорциональный коэффициент регулятора
-#define REG_REGULATOR_RANGE1_Ki			47	// Диапазон 1 - Интегральный коэффициент регулятора
-// 48 - 50
-#define REG_REGULATOR_ALLOWED_ERR		51	// Максимально допустимая ошибка регулятора
+#define REG_REGULATOR_RANGE1_Ki			47	// Диапазон 1 - Ki * Ts (Ts в секундах)
+#define REG_REGULATOR_RANGE0_Kd			48	// Диапазон 0 - Kd / Ts (Ts в секундах)
+#define REG_REGULATOR_RANGE1_Kd			49	// Диапазон 1 - Kd / Ts (Ts в секундах)
+#define REG_REGULATOR_RANGE2_Kd			50	// Диапазон 2 - Kd / Ts (Ts в секундах)
+#define REG_REGULATOR_ALLOWED_ERR		51	// Максимально допустимая ошибка регулятора (в %)
 #define REG_FOLLOWING_ERR_CNT			52	// Максимальное значение счетчика FollowingError
 #define REG_FOLLOWING_ERR_MUTE			53	// Выключение слежения за FollowingError
 //
@@ -112,7 +114,7 @@
 #define REG_DAC_I_RANGE2_B				68	// Диапазон 2 - Смещение пересчета в значение ЦАП
 // 69
 #define REG_REGULATOR_RANGE2_Kp			70	// Диапазон 2 - Пропорциональный коэффициент регулятора
-#define REG_REGULATOR_RANGE2_Ki			71	// Диапазон 2 - Интегральный коэффициент регулятора
+#define REG_REGULATOR_RANGE2_Ki			71	// Диапазон 2 - Ki * Ts (Ts в секундах)
 //
 #define REG_PCB_VERSION					120	// 0 - версия платы 1.0
 											// 1 - версия  1.1

@@ -5,6 +5,7 @@
 #include "LowLevel.h"
 #include "ConvertUtils.h"
 #include "Controller.h"
+#include "Constraints.h"
 #include <math.h>
 #include "Measurement.h"
 
@@ -25,8 +26,8 @@ typedef enum __PulseState
 //
 Int16U REGULATOR_FlattopLastIndex;
 static Int16U DACLimitValue, FollowingErrorCounterMax, PulseLengthTicks, PulseCounter;
-static float RegulatorAlowedError, Kp, Ki, QiMax, PulseAmplitude, TrapezeRate;
-static bool DisableRegulator, DisableFollowingError, DisableDACOutput, KiMute;
+static float RegulatorAlowedError, Kp, KiPerTick, KdPerTick, QiMax, PulseAmplitude, TrapezeRate;
+static bool DisableRegulator, DisableFollowingError, DisableDACOutput;
 static PulseShape PShape;
 static PulseState PState;
 
@@ -41,7 +42,7 @@ Int16U REGULATOR_DACApplyLimits(float Value, Int16U LimitValue);
 //
 bool REGULATOR_Process(pInt16U Problem)
 {
-	static float Qi = 0, PrevSetpointCurrent = 0;
+	static float Qi = 0, PrevSetpointCurrent = 0, PrevRegulatorError = 0;
 	static Int16U FollowingErrorCounter = 0;
 	float RegulatorError, RegulatorRelativeError;
 
@@ -54,6 +55,7 @@ bool REGULATOR_Process(pInt16U Problem)
 	if(PulseCounter == 0)
 	{
 		RegulatorError = 0;
+		PrevRegulatorError = 0;
 		RegulatorRelativeError = 0;
 
 		PrevSetpointCurrent = 0;
@@ -84,8 +86,14 @@ bool REGULATOR_Process(pInt16U Problem)
 	}
 
 	// Расчёт корректировок
-	float Qp = RegulatorError * Kp;
-	Qi += RegulatorError * (KiMute ? 0 : Ki);
+	float Qp = 0, Qd = 0;
+	if(PulseCounter > 1)
+	{
+		Qp = RegulatorError * Kp;
+		Qi += RegulatorError * KiPerTick;
+		Qd = (RegulatorError - PrevRegulatorError) * KdPerTick;
+	}
+	PrevRegulatorError = RegulatorError;
 
 	if(Qi > QiMax)
 		Qi = QiMax;
@@ -95,7 +103,7 @@ bool REGULATOR_Process(pInt16U Problem)
 	// Задание
 	float SetpointCurrent = REGULATOR_GetCurrent(PulseCounter);
 	// Скорректированное значение
-	float RegulatorOutput = SetpointCurrent + (DisableRegulator ? 0 : (Qp + Qi));
+	float RegulatorOutput = SetpointCurrent + (DisableRegulator ? 0 : (Qp + Qi + Qd));
 
 	// Пересчёт в ЦАП
 	float ValueToDAC = CU_ItoDAC(RegulatorOutput);
@@ -166,7 +174,6 @@ float REGULATOR_GetCurrent(Int16U Tick)
 			{
 				Current = PulseAmplitude;
 				FlattopCounter = 0;
-				KiMute = false;
 				PState = PST_TrapezeFlattop;
 			}
 			break;
@@ -237,19 +244,19 @@ void REGULATOR_CacheVariables()
 	if(CurrentRange2 == CurrentRange)
 	{
 		Kp = DataTable[REG_REGULATOR_RANGE2_Kp];
-		Ki = DataTable[REG_REGULATOR_RANGE2_Ki];
+		KiPerTick = DataTable[REG_REGULATOR_RANGE2_Ki];
 	}
 	else
 	{
 		Kp = DataTable[REG_REGULATOR_RANGE0_Kp + CurrentRange * 2];
-		Ki = DataTable[REG_REGULATOR_RANGE0_Ki + CurrentRange * 2];
+		KiPerTick = DataTable[REG_REGULATOR_RANGE0_Ki + CurrentRange * 2];
 	}
+	KdPerTick = DataTable[REG_REGULATOR_RANGE0_Kd + CurrentRange];
 	QiMax = DataTable[REG_REGULATOR_QI_MAX];
 
 	REGULATOR_FlattopLastIndex = 0;
 	PulseCounter = 0;
 	PShape = DataTable[REG_PULSE_SHAPE];
-	KiMute = false;
 	switch(PShape)
 	{
 		case PSH_Sine:
@@ -259,7 +266,6 @@ void REGULATOR_CacheVariables()
 			PState = PST_ModSine;
 			break;
 		case PSH_Trapeze:
-			KiMute = true;
 			PState = PST_TrapezeRise;
 			break;
 		default:

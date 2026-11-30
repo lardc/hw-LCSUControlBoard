@@ -74,6 +74,10 @@
 #define REGULATOR_KI_MAX			INT16S_MAX
 #define REGULATOR_KI_DEF			0
 //
+#define REGULATOR_KD_MIN			-INT16S_MAX
+#define REGULATOR_KD_MAX			INT16S_MAX
+#define REGULATOR_KD_DEF			0
+//
 #define CURRENT_SETPOINT_MIN		30			// (А)
 #define CURRENT_SETPOINT_MAX		6500		// (А)
 //
