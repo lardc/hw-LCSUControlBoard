@@ -106,6 +106,8 @@ def main():
                         help="CSV с измерением, по умолчанию _meas.csv")
     parser.add_argument("--dt-us", type=positive_float, default=50.0,
                         help="шаг записанных отсчётов в мкс, по умолчанию 50")
+    parser.add_argument("--tick-us", type=positive_float, default=50.0,
+                        help="период тика регулятора в мкс, по умолчанию 50")
     parser.add_argument("--step-offset-us", type=float, default=0.0,
                         help="время фронта от последнего отсчёта исходного уровня, мкс")
     parser.add_argument("--open-loop", action="store_true",
@@ -167,11 +169,20 @@ def main():
     denominator = gain * (response_time + delay)
     ti = 2 * damping * tau
     td = tau**2 / ti
+    kp = ti / denominator
+    ki = 1 / denominator
+    kd = tau**2 / denominator
     print(f"ПИД для прямого входа объекта, lambda = {response_time * 1e6:.8g} мкс.")
     print("Непрерывная параллельная форма: C(s) = Kp + Ki/s + Kd*s (время в секундах).")
-    print(f"Kp = {ti / denominator:.9g}\nKi = {1 / denominator:.9g}\nKd = {tau**2 / denominator:.9g}")
+    print(f"Kp = {kp:.9g}\nKi = {ki:.9g}\nKd = {kd:.9g}")
     print(f"Эквивалентная форма Kp*(1 + 1/(Ti*s) + Td*s): "
           f"Ti = {ti * 1e6:.8g} мкс, Td = {td * 1e6:.8g} мкс.")
+
+    tick = args.tick_us * 1e-6
+    print(f"Коэффициенты на тик ({args.tick_us:.8g} мкс).")
+    print("I += Ki_tick * e[k], D = Kd_tick * (e[k] - e[k-1]), u = Kp_tick * e[k] + I + D.")
+    print(f"Kp_tick = {kp:.9g}\nKi_tick = {ki * tick:.9g}\nKd_tick = {kd / tick:.9g}")
+    print(f"Td_tick = {td / tick:.9g} тика (для регистра времени Td).")
 
 
 if __name__ == "__main__":
