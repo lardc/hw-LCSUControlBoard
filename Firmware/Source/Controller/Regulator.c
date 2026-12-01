@@ -42,7 +42,7 @@ Int16U REGULATOR_DACApplyLimits(float Value, Int16U LimitValue);
 //
 bool REGULATOR_Process(pInt16U Problem)
 {
-	static float Qi = 0, PrevSetpointCurrent = 0, PrevRegulatorError = 0;
+	static float Qp = 0, Qi = 0, Qd = 0, PrevSetpointCurrent = 0, PrevRegulatorError = 0;
 	static Int16U FollowingErrorCounter = 0;
 	float RegulatorError, RegulatorRelativeError;
 
@@ -59,7 +59,7 @@ bool REGULATOR_Process(pInt16U Problem)
 		RegulatorRelativeError = 0;
 
 		PrevSetpointCurrent = 0;
-		Qi = 0;
+		Qp = Qi = Qd = 0;
 		FollowingErrorCounter = 0;
 	}
 	else
@@ -86,8 +86,7 @@ bool REGULATOR_Process(pInt16U Problem)
 	}
 
 	// Расчёт корректировок
-	float Qp = 0, Qd = 0;
-	if(PulseCounter > 1)
+	if(PulseCounter > 1 && (PState != PST_Break) && (PState != PST_TrapezeFall))
 	{
 		Qp = RegulatorError * Kp;
 		Qi += RegulatorError * KiPerTick;
