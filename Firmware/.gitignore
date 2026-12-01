@@ -1,3 +1,4 @@
 /Release/
 /Source/git_info.h
 /.settings/language.settings.xml
+*.csv

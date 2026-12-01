@@ -143,20 +143,35 @@ def main():
     dynamic_range = np.max(np.abs(response))
     tail = np.median(measurement[end - max(3, response.size // 5):end])
 
-    print(f"Отсчётов: {command.size}. Ступень du = {step:.8g}, "
-          f"строки полки {start + 1}-{end} ({response.size} отсчётов).")
-    print(f"Исходный уровень y = {baseline:.8g}; медиана конца полки = {tail:.8g}.")
-    print(f"Модель второго порядка: K = {gain:.8g}, zeta = {damping:.8g}, "
-          f"tau = {tau * 1e6:.8g} мкс, задержка = {delay * 1e6:.8g} мкс.")
-    print(f"RMSE = {rmse:.6g} ({100 * rmse / dynamic_range:.3g}% от пикового изменения y), "
-          f"максимальная |ошибка| = {np.max(np.abs(residual)):.6g}.")
+    print("=== Входные данные ===")
+    print(f"Отсчётов всего = {command.size}")
+    print(f"Шаг записи = {args.dt_us:.8g} мкс")
+    print(f"Строки полки = {start + 1}-{end} ({response.size} отсчётов)")
+    print(f"Ступень du = {step:.8g}")
+    print(f"Исходный уровень y = {baseline:.8g}")
+    print(f"Медиана конца полки = {tail:.8g}")
+
+    print("\n=== Модель второго порядка ===")
+    print(f"K = {gain:.8g}")
+    print(f"zeta = {damping:.8g}")
+    print(f"tau = {tau * 1e6:.8g} мкс")
+    print(f"Задержка = {delay * 1e6:.8g} мкс")
+    print(f"RMSE = {rmse:.6g} ({100 * rmse / dynamic_range:.3g}% от пикового изменения y)")
+    print(f"Максимальная |ошибка| = {np.max(np.abs(residual)):.6g}")
+
+    notes = []
     if start == 1:
-        print("Исходный уровень y оценён по одному отсчёту.")
+        notes.append("Исходный уровень y оценён по одному отсчёту.")
     if abs(model[-1] - amplitude) > 0.05 * abs(amplitude):
-        print("К концу полки модель ещё не установилась. Оценка K зависит от экстраполяции.")
+        notes.append("К концу полки модель ещё не установилась. Оценка K зависит от экстраполяции.")
+    if not args.open_loop:
+        notes.append("Для расчёта ПИД добавьте --open-loop, если воздействие подано прямо на объект.")
+    if notes:
+        print("\n=== Пояснения к подгонке ===")
+        for note in notes:
+            print(f"- {note}")
 
     if not args.open_loop:
-        print("Для расчёта Kp, Ki, Kd укажите --open-loop, если воздействие подано прямо на объект.")
         return
     if abs(amplitude) <= 0.05 * dynamic_range or np.any(fit.active_mask[:3]):
         parser.exit(2, "Ошибка: модель слабо определена по этому отклику.\n")
@@ -172,17 +187,29 @@ def main():
     kp = ti / denominator
     ki = 1 / denominator
     kd = tau**2 / denominator
-    print(f"ПИД для прямого входа объекта, lambda = {response_time * 1e6:.8g} мкс.")
-    print("Непрерывная параллельная форма: C(s) = Kp + Ki/s + Kd*s (время в секундах).")
-    print(f"Kp = {kp:.9g}\nKi = {ki:.9g}\nKd = {kd:.9g}")
-    print(f"Эквивалентная форма Kp*(1 + 1/(Ti*s) + Td*s): "
-          f"Ti = {ti * 1e6:.8g} мкс, Td = {td * 1e6:.8g} мкс.")
-
     tick = args.tick_us * 1e-6
-    print(f"Коэффициенты на тик ({args.tick_us:.8g} мкс).")
-    print("I += Ki_tick * e[k], D = Kd_tick * (e[k] - e[k-1]), u = Kp_tick * e[k] + I + D.")
+
+    print("\n=== Настройки расчёта ПИД ===")
+    print("Входные данные интерпретируются как прямое воздействие на объект.")
+    print(f"Желаемая постоянная времени lambda = {response_time * 1e6:.8g} мкс")
+    print(f"Период тика регулятора = {args.tick_us:.8g} мкс")
+
+    print("\n=== Непрерывные коэффициенты ПИД ===")
+    print(f"Kp = {kp:.9g}\nKi = {ki:.9g}\nKd = {kd:.9g}")
+    print(f"Ti = {ti * 1e6:.8g} мкс\nTd = {td * 1e6:.8g} мкс")
+
+    print("\n=== Коэффициенты ПИД на тик ===")
     print(f"Kp_tick = {kp:.9g}\nKi_tick = {ki * tick:.9g}\nKd_tick = {kd / tick:.9g}")
-    print(f"Td_tick = {td / tick:.9g} тика (для регистра времени Td).")
+    print(f"Td_tick = {td / tick:.9g} тика")
+
+    print("\n=== Формы регулятора ===")
+    print("Параллельная форма C(s) = Kp + Ki/s + Kd*s использует время в секундах.")
+    print("Форма с постоянными времени имеет вид C(s) = Kp*(1 + 1/(Ti*s) + Td*s).")
+    print("Td_tick используется для регистра времени Td.")
+    print("Расчёт на каждом тике")
+    print("  I += Ki_tick * e[k]")
+    print("  D = Kd_tick * (e[k] - e[k-1])")
+    print("  u = Kp_tick * e[k] + I + D")
 
 
 if __name__ == "__main__":
