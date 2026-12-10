@@ -62,6 +62,9 @@ void ConfigGPIO()
 	GPIO_Config(GPIOB, Pin_6, Output, OpenDrain, HighSpeed, Pull_Up);
 	GPIO_Bit_Rst(GPIOB, Pin_6);
 
+	// Блокировка реле минвелов
+	GPIO_Config(GPIOB, Pin_3, Output, PushPull, HighSpeed, NoPull);
+
 	//Альтернативные функции портов
 	GPIO_Config(GPIOA, Pin_9, AltFn, PushPull, HighSpeed, NoPull); //PA9(USART1 TX)
 	GPIO_AltFn(GPIOA, Pin_9, AltFn_7);
